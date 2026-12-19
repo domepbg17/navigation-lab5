@@ -1,0 +1,17 @@
+<launch>
+  <!-- Мир turtlebot3_house + AMCL по карте map_turtlebot3_house (из ex00) -->
+  <arg name="model" default="burger"/>
+  <arg name="map_file" default="$(find turtlebot3_house_localization)/map_turtlebot3_house.yaml"/>
+
+  <!-- Сервер моделей Gazebo недоступен: не ждём его -->
+  <include file="$(find turtlebot3_gazebo)/launch/turtlebot3_house.launch">
+    <arg name="model" value="$(arg model)"/>
+    <env name="GAZEBO_MODEL_DATABASE_URI" value="http://127.0.0.1:9"/>
+  </include>
+
+  <include file="$(find turtlebot3_navigation)/launch/turtlebot3_navigation.launch">
+    <arg name="model" value="$(arg model)"/>
+    <arg name="map_file" value="$(arg map_file)"/>
+    <arg name="open_rviz" value="true"/>
+  </include>
+</launch>

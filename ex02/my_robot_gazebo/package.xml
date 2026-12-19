@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>my_robot_gazebo</name>
+  <version>1.0.0</version>
+  <description>Запуск ровера в мире turtlebot3_house</description>
+  <maintainer email="student@example.com">student</maintainer>
+  <license>BSD</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <exec_depend>my_robot_description</exec_depend>
+  <exec_depend>gazebo_ros</exec_depend>
+  <exec_depend>turtlebot3_gazebo</exec_depend>
+</package>

@@ -1,0 +1,249 @@
+<?xml version="1.0"?>
+<robot name="my_robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Ровер из модуля 04 с лазерным лидаром для SLAM и AMCL -->
+
+  <!-- Параметры -->
+  <xacro:property name="base_x" value="0.7"/>
+  <xacro:property name="base_y" value="0.45"/>
+  <xacro:property name="base_z" value="0.12"/>
+  <xacro:property name="base_mass" value="12"/>
+
+  <xacro:property name="wheel_radius" value="0.12"/>
+  <xacro:property name="wheel_width" value="0.06"/>
+  <xacro:property name="wheel_mass" value="1.5"/>
+  <xacro:property name="wheel_offset_y" value="0.26"/>
+
+  <xacro:property name="caster_radius" value="0.06"/>
+  <xacro:property name="caster_mass" value="0.3"/>
+  <xacro:property name="caster_offset_x" value="0.3"/>
+  <xacro:property name="caster_offset_z" value="-0.06"/>
+
+  <xacro:property name="pi_2" value="1.5708"/>
+
+  <!-- Материалы -->
+  <material name="orange"><color rgba="0.95 0.5 0.1 1"/></material>
+  <material name="white"><color rgba="0.95 0.95 0.95 1"/></material>
+  <material name="glass"><color rgba="0.1 0.15 0.3 1"/></material>
+  <material name="black"><color rgba="0.05 0.05 0.05 1"/></material>
+  <material name="gray"><color rgba="0.6 0.6 0.6 1"/></material>
+  <material name="red"><color rgba="0.9 0.1 0.1 1"/></material>
+  <material name="green"><color rgba="0.1 0.7 0.2 1"/></material>
+  <material name="yellow"><color rgba="1 0.9 0.1 1"/></material>
+  <material name="blue"><color rgba="0.1 0.3 0.9 1"/></material>
+
+  <!-- Макрос: ведущее колесо с белой меткой -->
+  <xacro:macro name="wheel" params="name y_pos">
+    <link name="${name}_wheel">
+      <visual>
+        <origin xyz="0 0 0" rpy="${pi_2} 0 0"/>
+        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+        <material name="black"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi_2} 0 0"/>
+        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+      </collision>
+      <inertial>
+        <mass value="${wheel_mass}"/>
+        <inertia ixx="${wheel_mass/12*(3*wheel_radius*wheel_radius+wheel_width*wheel_width)}" ixy="0" ixz="0"
+                 iyy="${0.5*wheel_mass*wheel_radius*wheel_radius}" iyz="0"
+                 izz="${wheel_mass/12*(3*wheel_radius*wheel_radius+wheel_width*wheel_width)}"/>
+      </inertial>
+    </link>
+    <joint name="${name}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${name}_wheel"/>
+      <origin xyz="0 ${y_pos} 0" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <dynamics damping="0.05" friction="0.05"/>
+    </joint>
+    <link name="${name}_wheel_marker">
+      <visual>
+        <geometry><box size="0.05 ${wheel_width+0.006} 0.05"/></geometry>
+        <material name="white"/>
+      </visual>
+    </link>
+    <joint name="${name}_wheel_marker_joint" type="fixed">
+      <parent link="${name}_wheel"/>
+      <child link="${name}_wheel_marker"/>
+      <origin xyz="${wheel_radius-0.035} 0 0" rpy="0 0 0"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- Макрос: опорная сфера -->
+  <xacro:macro name="caster" params="name x_pos">
+    <link name="${name}_caster">
+      <visual>
+        <geometry><sphere radius="${caster_radius}"/></geometry>
+        <material name="gray"/>
+      </visual>
+      <collision>
+        <geometry><sphere radius="${caster_radius}"/></geometry>
+      </collision>
+      <inertial>
+        <mass value="${caster_mass}"/>
+        <inertia ixx="${0.4*caster_mass*caster_radius*caster_radius}" ixy="0" ixz="0"
+                 iyy="${0.4*caster_mass*caster_radius*caster_radius}" iyz="0"
+                 izz="${0.4*caster_mass*caster_radius*caster_radius}"/>
+      </inertial>
+    </link>
+    <joint name="${name}_caster_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="${name}_caster"/>
+      <origin xyz="${x_pos} 0 ${caster_offset_z}" rpy="0 0 0"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- Макрос: декоративная деталь (только внешний вид, без массы) -->
+  <xacro:macro name="deco_box" params="name xyz size material">
+    <link name="${name}">
+      <visual>
+        <geometry><box size="${size}"/></geometry>
+        <material name="${material}"/>
+      </visual>
+    </link>
+    <joint name="${name}_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="${name}"/>
+      <origin xyz="${xyz}" rpy="0 0 0"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- Корневой фрейм на земле -->
+  <link name="base_footprint"/>
+
+  <!-- Корпус -->
+  <link name="base_link">
+    <visual>
+      <geometry><box size="${base_x} ${base_y} ${base_z}"/></geometry>
+      <material name="orange"/>
+    </visual>
+    <collision>
+      <geometry><box size="${base_x} ${base_y} ${base_z}"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="${base_mass}"/>
+      <inertia ixx="${base_mass/12*(base_y*base_y+base_z*base_z)}" ixy="0" ixz="0"
+               iyy="${base_mass/12*(base_x*base_x+base_z*base_z)}" iyz="0"
+               izz="${base_mass/12*(base_x*base_x+base_y*base_y)}"/>
+    </inertial>
+  </link>
+
+  <joint name="base_footprint_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 ${wheel_radius}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Колёса и опоры -->
+  <xacro:wheel name="left" y_pos="${wheel_offset_y}"/>
+  <xacro:wheel name="right" y_pos="${-wheel_offset_y}"/>
+  <xacro:caster name="front" x_pos="${caster_offset_x}"/>
+  <xacro:caster name="rear" x_pos="${-caster_offset_x}"/>
+
+  <!-- Кабина и лобовое стекло -->
+  <xacro:deco_box name="cabin" xyz="-0.12 0 0.13" size="0.30 0.36 0.14" material="white"/>
+  <xacro:deco_box name="windshield" xyz="0.036 0 0.14" size="0.01 0.30 0.08" material="glass"/>
+
+  <!-- Антенна с красным шариком -->
+  <link name="antenna">
+    <visual>
+      <geometry><cylinder radius="0.008" length="0.45"/></geometry>
+      <material name="gray"/>
+    </visual>
+  </link>
+  <joint name="antenna_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="antenna"/>
+    <origin xyz="-0.22 0.12 0.425" rpy="0 0 0"/>
+  </joint>
+  <link name="antenna_tip">
+    <visual>
+      <geometry><sphere radius="0.025"/></geometry>
+      <material name="red"/>
+    </visual>
+  </link>
+  <joint name="antenna_tip_joint" type="fixed">
+    <parent link="antenna"/>
+    <child link="antenna_tip"/>
+    <origin xyz="0 0 0.235" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Мачта и тарелка радара -->
+  <link name="radar_mast">
+    <visual>
+      <geometry><cylinder radius="0.02" length="0.12"/></geometry>
+      <material name="gray"/>
+    </visual>
+  </link>
+  <joint name="radar_mast_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="radar_mast"/>
+    <origin xyz="-0.10 -0.09 0.26" rpy="0 0 0"/>
+  </joint>
+  <link name="radar_dish">
+    <visual>
+      <geometry><cylinder radius="0.12" length="0.02"/></geometry>
+      <material name="green"/>
+    </visual>
+  </link>
+  <joint name="radar_dish_joint" type="fixed">
+    <parent link="radar_mast"/>
+    <child link="radar_dish"/>
+    <origin xyz="0 0 0.07" rpy="0 0.5 0"/>
+  </joint>
+
+  <!-- Фары -->
+  <link name="left_light">
+    <visual>
+      <geometry><sphere radius="0.04"/></geometry>
+      <material name="yellow"/>
+    </visual>
+  </link>
+  <joint name="left_light_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="left_light"/>
+    <origin xyz="0.35 0.15 0.0" rpy="0 0 0"/>
+  </joint>
+  <link name="right_light">
+    <visual>
+      <geometry><sphere radius="0.04"/></geometry>
+      <material name="yellow"/>
+    </visual>
+  </link>
+  <joint name="right_light_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="right_light"/>
+    <origin xyz="0.35 -0.15 0.0" rpy="0 0 0"/>
+  </joint>
+
+
+  <!-- Лазерный лидар на передней части корпуса (плоскость сканирования выше колёс) -->
+  <link name="lidar_mount">
+    <visual>
+      <geometry><cylinder radius="0.02" length="0.06"/></geometry>
+      <material name="gray"/>
+    </visual>
+  </link>
+  <joint name="lidar_mount_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_mount"/>
+    <origin xyz="0.30 0 0.09" rpy="0 0 0"/>
+  </joint>
+  <link name="lidar_link">
+    <visual>
+      <geometry><cylinder radius="0.045" length="0.05"/></geometry>
+      <material name="black"/>
+    </visual>
+  </link>
+  <joint name="lidar_joint" type="fixed">
+    <parent link="lidar_mount"/>
+    <child link="lidar_link"/>
+    <origin xyz="0 0 0.055" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Настройки Gazebo, плагин привода и плагины датчиков -->
+  <xacro:include filename="$(find my_robot_description)/urdf/my_robot.gazebo.xacro"/>
+
+</robot>

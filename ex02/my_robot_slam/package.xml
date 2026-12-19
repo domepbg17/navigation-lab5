@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>my_robot_slam</name>
+  <version>1.0.0</version>
+  <description>SLAM (gmapping) для ровера</description>
+  <maintainer email="student@example.com">student</maintainer>
+  <license>BSD</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <exec_depend>my_robot_gazebo</exec_depend>
+  <exec_depend>gmapping</exec_depend>
+  <exec_depend>map_server</exec_depend>
+  <exec_depend>rviz</exec_depend>
+</package>
